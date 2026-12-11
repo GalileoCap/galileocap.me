@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#1a5fb4"/><text x="16" y="21.5" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">GC</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .paper { fill: #f3f6fb; }
+    .gate { fill: none; stroke: #1f5fd1; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .out { stroke: #e2572b; }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #18191b; }
+      .gate { stroke: #c4c7cc; }
+      .out { stroke: #f2a33a; }
+    }
+  </style>
+  <rect class="paper" width="32" height="32" rx="5" />
+  <path class="gate" d="M3 12H10.5M3 20H10.5M6.5 8Q10.5 16 6.5 24M9.5 8Q19.5 8 25 16Q19.5 24 9.5 24Q13.5 16 9.5 8Z" />
+  <path class="gate out" d="M25 16H29.5" />
+</svg>

@@ -19,7 +19,10 @@ import "../styles/site.css";
     </button>
     <header class="hero">
       <div>
-        <h1>{hero.name}</h1>
+        <div class="nameplate">
+          <img src="/photo.webp" alt="" width="112" height="112" />
+          <h1>{hero.name}</h1>
+        </div>
         <p class="tagline">{hero.tagline}</p>
         <nav aria-label="Contact" class="pins">
           {hero.links.map((l) => <a href={l.href}><Icon name={l.icon} />{l.text}</a>)}
