@@ -1,0 +1,55 @@
+---
+// Review tool for the design proposals: switches the page between its color
+// themes without changing the system setting. "Auto" follows the system.
+// Deleted with the proposals once one is chosen.
+interface Props {
+  themes: readonly string[];
+}
+const { themes } = Astro.props;
+---
+
+<div class="theme-picker" role="group" aria-label="Color theme">
+  <button type="button" aria-pressed="true" data-theme-choice="">Auto</button>
+  {themes.map((t) => <button type="button" aria-pressed="false" data-theme-choice={t.toLowerCase()}>{t}</button>)}
+</div>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-theme-choice]");
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const choice = button.dataset["themeChoice"] ?? "";
+      if (choice) document.documentElement.dataset["theme"] = choice;
+      else delete document.documentElement.dataset["theme"];
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    });
+  });
+</script>
+
+<style>
+  .theme-picker {
+    position: fixed;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 10;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 6px;
+    background: #222;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+    font: 12px system-ui, sans-serif;
+  }
+  button {
+    font: inherit;
+    color: #ddd;
+    background: transparent;
+    border: 0;
+    border-radius: 4px;
+    padding: 0.3rem 0.55rem;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] {
+    background: #eee;
+    color: #111;
+  }
+</style>

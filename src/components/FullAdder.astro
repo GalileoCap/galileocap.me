@@ -1,0 +1,214 @@
+---
+// A full adder the visitor can drive: three input bits, two XOR, two AND and
+// one OR gate, and lamps for the sum and the carry. Colors come from the page
+// through the --circuit-* custom properties.
+
+// Gate outlines, drawn from the gate's left edge x and its vertical center y.
+const and = (x: number, y: number) => `M${x} ${y - 25} H${x + 25} A25 25 0 0 1 ${x + 25} ${y + 25} H${x} Z`;
+const or = (x: number, y: number) =>
+  `M${x} ${y - 25} Q${x + 30} ${y - 25} ${x + 50} ${y} Q${x + 30} ${y + 25} ${x} ${y + 25} Q${x + 12} ${y} ${x} ${y - 25} Z`;
+const xorBack = (x: number, y: number) => `M${x - 7} ${y - 25} Q${x + 5} ${y} ${x - 7} ${y + 25}`;
+---
+
+<figure class="adder" data-a="1" data-b="0" data-cin="1">
+  <svg viewBox="0 0 430 225" role="img" aria-label="A full adder circuit. Inputs A, B and carry in; outputs sum and carry out.">
+    <g class="wires">
+      <path class="net-a" d="M24 30 H97 M60 30 V120 H100" />
+      <path class="net-b" d="M24 60 H97 M75 60 V150 H100" />
+      <path class="net-cin" d="M24 200 H230 M200 200 V75 H227" />
+      <path class="net-p" d="M150 45 H227 M185 45 V170 H230" />
+      <path class="net-g" d="M150 135 H300 V145 H314" />
+      <path class="net-t" d="M280 185 H295 V175 H314" />
+      <path class="net-s" d="M280 60 H373" />
+      <path class="net-cout" d="M360 160 H373" />
+    </g>
+    <g class="dots">
+      <circle class="net-a" cx="60" cy="30" r="3.5" />
+      <circle class="net-b" cx="75" cy="60" r="3.5" />
+      <circle class="net-cin" cx="200" cy="200" r="3.5" />
+      <circle class="net-p" cx="185" cy="45" r="3.5" />
+    </g>
+    <g class="gates">
+      <path d={or(100, 45)} /><path class="back" d={xorBack(100, 45)} />
+      <path d={and(100, 135)} />
+      <path d={or(230, 60)} /><path class="back" d={xorBack(230, 60)} />
+      <path d={and(230, 185)} />
+      <path d={or(310, 160)} />
+    </g>
+    <g class="terminals">
+      <circle class="net-a" cx="20" cy="30" r="4" />
+      <circle class="net-b" cx="20" cy="60" r="4" />
+      <circle class="net-cin" cx="20" cy="200" r="4" />
+    </g>
+    <circle class="lamp net-s" cx="385" cy="60" r="11" />
+    <circle class="lamp net-cout" cx="385" cy="160" r="11" />
+    <g class="labels" aria-hidden="true">
+      <text x="2" y="35">A</text>
+      <text x="2" y="65">B</text>
+      <text x="2" y="190">C<tspan dy="3" font-size="9">in</tspan></text>
+      <text x="402" y="65">S</text>
+      <text x="402" y="165">C<tspan dy="3" font-size="9">out</tspan></text>
+    </g>
+  </svg>
+  <div class="controls">
+    <button type="button" data-bit="a" aria-pressed="true">A</button>
+    <button type="button" data-bit="b" aria-pressed="false">B</button>
+    <button type="button" data-bit="cin" aria-pressed="true">C<sub>in</sub></button>
+    <output class="sum" aria-live="polite"></output>
+  </div>
+  <figcaption>A full adder, the first block of a CPU's arithmetic unit. Flip the inputs.</figcaption>
+</figure>
+
+<script>
+  type Bit = "a" | "b" | "cin";
+  const bit = (el: HTMLElement, key: string) => el.dataset[key] === "1";
+
+  function render(el: HTMLElement): void {
+    const a = bit(el, "a");
+    const b = bit(el, "b");
+    const cin = bit(el, "cin");
+    const p = a !== b;
+    const g = a && b;
+    const t = p && cin;
+    const nets = { p, g, t, s: p !== cin, cout: g || t };
+    for (const [net, on] of Object.entries(nets)) el.dataset[net] = on ? "1" : "0";
+    const total = Number(a) + Number(b) + Number(cin);
+    const sum = el.querySelector("output");
+    if (sum) sum.textContent = `${Number(a)} + ${Number(b)} + ${Number(cin)} = ${total} (binary ${total.toString(2).padStart(2, "0")})`;
+  }
+
+  document.querySelectorAll<HTMLElement>(".adder").forEach((el) => {
+    render(el);
+    el.querySelectorAll<HTMLButtonElement>("[data-bit]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = (button.dataset["bit"] ?? "a") as Bit;
+        const on = !bit(el, key);
+        el.dataset[key] = on ? "1" : "0";
+        button.setAttribute("aria-pressed", String(on));
+        render(el);
+      });
+    });
+  });
+</script>
+
+<style>
+  .adder {
+    --paper: var(--circuit-paper, #fff);
+    --ink: var(--circuit-ink, #111);
+    --wire: var(--circuit-wire, #777);
+    --live: var(--circuit-live, #e2572b);
+    margin: 0;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .wires path {
+    fill: none;
+    stroke: var(--wire);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    transition: stroke 0.15s;
+  }
+  .dots circle,
+  .terminals circle {
+    fill: var(--wire);
+    transition: fill 0.15s;
+  }
+  .terminals circle {
+    fill: var(--paper);
+    stroke: var(--wire);
+    stroke-width: 2;
+  }
+  .gates path {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+  }
+  .gates .back {
+    fill: none;
+  }
+  .lamp {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    transition: fill 0.15s, filter 0.15s;
+  }
+  .labels {
+    fill: var(--ink);
+    font: 600 15px var(--circuit-font, ui-monospace, monospace);
+  }
+
+  [data-a="1"] .wires .net-a,
+  [data-b="1"] .wires .net-b,
+  [data-cin="1"] .wires .net-cin,
+  [data-p="1"] .wires .net-p,
+  [data-g="1"] .wires .net-g,
+  [data-t="1"] .wires .net-t,
+  [data-s="1"] .wires .net-s,
+  [data-cout="1"] .wires .net-cout {
+    stroke: var(--live);
+  }
+  [data-a="1"] .dots .net-a,
+  [data-b="1"] .dots .net-b,
+  [data-cin="1"] .dots .net-cin,
+  [data-p="1"] .dots .net-p {
+    fill: var(--live);
+  }
+  [data-a="1"] .terminals .net-a,
+  [data-b="1"] .terminals .net-b,
+  [data-cin="1"] .terminals .net-cin {
+    stroke: var(--live);
+    fill: var(--live);
+  }
+  [data-s="1"] .lamp.net-s,
+  [data-cout="1"] .lamp.net-cout {
+    fill: var(--live);
+    filter: drop-shadow(0 0 6px var(--live));
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-family: var(--circuit-font, ui-monospace, monospace);
+  }
+  button {
+    font: 600 0.85rem var(--circuit-font, ui-monospace, monospace);
+    color: var(--ink);
+    background: transparent;
+    border: 1.5px solid var(--wire);
+    border-radius: 3px;
+    min-width: 2.6rem;
+    padding: 0.3rem 0.6rem;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] {
+    border-color: var(--live);
+    background: var(--live);
+    color: var(--paper);
+  }
+  .sum {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: var(--ink);
+  }
+  figcaption {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--wire);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wires path,
+    .dots circle,
+    .lamp {
+      transition: none;
+    }
+  }
+</style>

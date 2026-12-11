@@ -1,8 +1,8 @@
 ---
 // Proposal: a magazine spread. The name and a numbered index stay pinned in the
 // left column while the sections scroll past on the right.
-import "@fontsource-variable/fraunces";
-import "@fontsource-variable/inter";
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/source-serif-4";
 import ItemLine from "../../components/ItemLine.astro";
 import RichText from "../../components/RichText.astro";
 import { footer, hero, projects, talks, work } from "../../content";
@@ -63,7 +63,7 @@ const [workNo, projectsNo, talksNo] = sections.map((s) => s.number);
     --muted: #6d625a;
     --rule: #d9cfc2;
     --accent: #b5482a;
-    --serif: "Fraunces Variable", Georgia, serif;
+    --serif: "Archivo Variable", system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -88,7 +88,7 @@ const [workNo, projectsNo, talksNo] = sections.map((s) => s.number);
     margin: 0;
     background: var(--page);
     color: var(--ink);
-    font-family: "Inter Variable", system-ui, sans-serif;
+    font-family: "Source Serif 4 Variable", Georgia, serif;
     font-size: 17px;
     line-height: 1.65;
   }

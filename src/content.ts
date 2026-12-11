@@ -9,6 +9,11 @@ export interface Link {
 /** A run of text where some pieces are links. */
 export type Rich = readonly (string | Link)[];
 
+/** A contact link and the icon drawn beside it. */
+export interface ContactLink extends Link {
+  icon: "linkedin" | "github" | "mail";
+}
+
 export interface Item {
   name?: string;
   text: string;
@@ -26,11 +31,11 @@ export const hero = {
   tagline:
     "I turn new tech into proven solutions for telecom operations, and I'm building a computer from logic gates up.",
   links: [
-    { text: "LinkedIn", href: "https://www.linkedin.com/in/galileocap/" },
-    { text: "GitHub", href: "https://github.com/GalileoCap" },
-    { text: "Email", href: "mailto:hi@galileocap.me" },
+    { text: "LinkedIn", href: "https://www.linkedin.com/in/galileocap/", icon: "linkedin" },
+    { text: "GitHub", href: "https://github.com/GalileoCap", icon: "github" },
+    { text: "Email", href: "mailto:hi@galileocap.me", icon: "mail" },
   ],
-} as const satisfies { name: string; tagline: string; links: readonly Link[] };
+} as const satisfies { name: string; tagline: string; links: readonly ContactLink[] };
 
 const smplLogiTalk = "https://youtu.be/HMDOOPk5Bfw";
 
