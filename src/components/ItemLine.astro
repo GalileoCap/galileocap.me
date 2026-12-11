@@ -1,5 +1,7 @@
 ---
 // One item of a list: its name in bold, its text, and its link with an arrow.
+// The colon after the name is its own span, so a layout that sets the name on
+// a line of its own can hide it.
 import type { Item } from "../content";
 import LinkOut from "./LinkOut.astro";
 
@@ -9,5 +11,4 @@ interface Props {
 const { item } = Astro.props;
 ---
 
-{item.name && <strong>{item.name}</strong>}{item.name && ": "}{item.text}
-{item.link && <LinkOut href={item.link.href} label={item.link.text} />}
+{item.name && <strong>{item.name}<span class="colon">:</span></strong>}{item.name && " "}{item.text}{item.link && " "}{item.link && <LinkOut href={item.link.href} label={item.link.text} />}

@@ -1,12 +1,6 @@
 ---
-// The document shell every design shares: metadata, icon and language.
+// The document shell: metadata, icon and language.
 import { meta } from "../content";
-
-interface Props {
-  /** Proposals stay out of search results until one is chosen. */
-  noindex?: boolean;
-}
-const { noindex = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -16,7 +10,6 @@ const { noindex = false } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
-    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={Astro.site} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />

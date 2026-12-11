@@ -1,104 +1,277 @@
+/* A circuit schematic. Sections hang off a bus like parts on a board, the
+   entries are integrated circuits, and the hero holds a full adder the visitor
+   can drive. Light paper by default, graphite when the system is dark. */
 :root {
-  color-scheme: light dark;
-  --text: #1d1d1f;
-  --muted: #5c5c66;
-  --accent: #1a5fb4;
-  --background: #fdfdfc;
-  --rule: #e3e3e0;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
-  line-height: 1.6;
+  color-scheme: light;
+  --paper: #f3f6fb;
+  --grid: rgb(31 95 209 / 0.07);
+  --grid-major: rgb(31 95 209 / 0.13);
+  --ink: #10223f;
+  --muted: #4a5a78;
+  --trace: #1f5fd1;
+  --signal: #e2572b;
+  --link: #1f5fd1;
+  --link-line: currentColor;
+  --frame: rgb(255 255 255 / 0.75);
+  --pin-ink: var(--ink);
+  --chip: #1b1c1f;
+  --chip-edge: #000;
+  --chip-ink: #e4e5e8;
+  --chip-marking: #a7abb3;
+  --chip-link: #9cc0ff;
+  --chip-lead: #b5bac2;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #e8e8ea;
-    --muted: #a0a0aa;
-    --accent: #8ab4f8;
-    --background: #141417;
-    --rule: #2c2c31;
+    color-scheme: dark;
+    --paper: #18191b;
+    --grid: rgb(255 255 255 / 0.03);
+    --grid-major: rgb(255 255 255 / 0.065);
+    --ink: #e9e7e2;
+    --muted: #9b9ea4;
+    --trace: #c4c7cc;
+    --signal: #f2a33a;
+    --link: #e9e7e2;
+    --link-line: #f2a33a;
+    --frame: #202225;
+    --chip: #0b0b0c;
+    --chip-edge: #34373b;
+    --chip-ink: #e9e7e2;
+    --chip-marking: #9b9ea4;
+    --chip-link: #e9e7e2;
+    --chip-lead: #8a8e94;
   }
 }
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--text);
-}
-
-main,
-footer {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 0 1.25rem;
-}
-
-main {
-  padding-top: 4rem;
-}
-
-h1 {
-  font-size: 2.25rem;
-  line-height: 1.2;
-  margin: 0 0 0.75rem;
-}
-
-h2 {
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 0.75rem;
-}
-
-.tagline {
-  font-size: 1.2rem;
-  margin: 0 0 1rem;
-}
-
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-}
-
-nav a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-section {
-  border-top: 1px solid var(--rule);
-  margin-top: 2.5rem;
-  padding-top: 1.5rem;
-}
-
-ul {
-  padding-left: 1.1rem;
-}
-
-li + li {
-  margin-top: 0.5rem;
+  color: var(--ink);
+  font-family: "IBM Plex Sans Variable", system-ui, sans-serif;
+  line-height: 1.6;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
 }
 
 a {
-  color: var(--accent);
-  text-underline-offset: 0.15em;
+  color: var(--link);
+  text-decoration-color: var(--link-line);
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  color: var(--signal);
 }
 
+.board {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 3rem;
+  align-items: center;
+  margin-bottom: 4.5rem;
+}
+.hero h1 {
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem;
+}
+.tagline {
+  font-size: 1.2rem;
+  max-width: 32rem;
+  margin: 0 0 1.5rem;
+}
+
+.pins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.pins a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: var(--pin-ink);
+  border: 1.5px solid var(--trace);
+  border-radius: 2px;
+  padding: 0.35rem 0.8rem;
+  background: var(--frame);
+}
+.pins a:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.adder-frame {
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1.5px dashed var(--trace);
+  background: var(--frame);
+  --circuit-paper: var(--paper);
+  --circuit-ink: var(--ink);
+  --circuit-wire: var(--muted);
+  --circuit-live: var(--signal);
+  --circuit-font: var(--mono);
+}
+
+.bus {
+  padding-left: 2.5rem;
+  border-left: 3px solid var(--trace);
+  margin-left: 0.5rem;
+}
+.bus section {
+  position: relative;
+  padding-bottom: 3rem;
+}
+.node {
+  position: absolute;
+  left: calc(-2.5rem - 9.5px);
+  top: 0.55rem;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--trace);
+  box-shadow: 0 0 0 4px var(--paper);
+}
+.node::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 6.5px;
+  width: calc(2.5rem - 12px);
+  height: 3px;
+  background: var(--trace);
+}
+.bus h2 {
+  font-size: 1.6rem;
+  margin: 0 0 1rem;
+}
+.bus p {
+  max-width: 44rem;
+}
+
+/* Each entry is a dual in-line package seen from above: a molded body with a
+   notch on its left end, the pin-1 dimple below it, and a row of leads along
+   the top and bottom edges. */
+.chips {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 2.25rem 1.25rem;
+}
+.chips li {
+  position: relative;
+  padding: 1.1rem 1.2rem 1.1rem 2.4rem;
+  color: var(--chip-ink);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  border: 1px solid var(--chip-edge);
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at 0 50%, var(--paper) 9px, var(--chip-edge) 9.5px 10.5px, transparent 11px),
+    radial-gradient(circle at 1.15rem calc(100% - 1.05rem), var(--chip-edge) 4px, transparent 4.5px),
+    var(--chip);
+}
+.chips li::before,
+.chips li::after {
+  content: "";
+  position: absolute;
+  left: 0.9rem;
+  right: 0.9rem;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--chip-lead) 0 7px, transparent 7px 17px);
+}
+.chips li::before {
+  top: -9px;
+}
+.chips li::after {
+  bottom: -9px;
+}
+.chips strong {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--chip-marking);
+}
+.chips .colon {
+  display: none;
+}
+.chips a {
+  color: var(--chip-link);
+}
+.chips a:hover {
+  color: var(--signal);
+}
+
+.note {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.plain {
+  padding-left: 1.1rem;
+}
+.plain li + li {
+  margin-top: 0.5rem;
+}
 .link-out {
-  margin-left: 0.3em;
   white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 0.9em;
 }
 
 footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: calc(0.5rem - 10px);
   color: var(--muted);
-  font-size: 0.9rem;
-  padding-top: 3rem;
-  padding-bottom: 3rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+.ground {
+  width: 22px;
+  height: 16px;
+  background:
+    linear-gradient(var(--trace), var(--trace)) 0 0 / 100% 3px no-repeat,
+    linear-gradient(var(--trace), var(--trace)) 4px 6px / 14px 3px no-repeat,
+    linear-gradient(var(--trace), var(--trace)) 8px 12px / 6px 3px no-repeat;
+}
+
+@media (max-width: 820px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .bus {
+    padding-left: 1.5rem;
+  }
+  .node {
+    left: calc(-1.5rem - 9.5px);
+  }
+  .node::after {
+    width: calc(1.5rem - 12px);
+  }
 }

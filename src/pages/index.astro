@@ -1,4 +1,8 @@
 ---
+import "@fontsource-variable/ibm-plex-sans";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import FullAdder from "../components/FullAdder.astro";
 import Icon from "../components/Icon.astro";
 import ItemLine from "../components/ItemLine.astro";
 import RichText from "../components/RichText.astro";
@@ -9,33 +13,35 @@ import "../styles/site.css";
 ---
 
 <Page>
-  <main>
-    <header>
-      <h1>{hero.name}</h1>
-      <p class="tagline">{hero.tagline}</p>
-      <nav aria-label="Contact">{hero.links.map((l) => <a href={l.href}><Icon name={l.icon} />{l.text}</a>)}</nav>
+  <div class="board">
+    <header class="hero">
+      <div>
+        <h1>{hero.name}</h1>
+        <p class="tagline">{hero.tagline}</p>
+        <nav aria-label="Contact" class="pins">
+          {hero.links.map((l) => <a href={l.href}><Icon name={l.icon} />{l.text}</a>)}
+        </nav>
+      </div>
+      <div class="adder-frame"><FullAdder /></div>
     </header>
 
-    <Section title={work.title}>
-      <p><RichText value={work.intro} /></p>
-      <ul>
-        {work.items.map((i) => <li><ItemLine item={i} /></li>)}
-      </ul>
-    </Section>
+    <main class="bus">
+      <Section title={work.title}>
+        <p><RichText value={work.intro} /></p>
+        <ul class="chips">{work.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
+      </Section>
 
-    <Section title={projects.title}>
-      <p><strong>{projects.lead.name}</strong> {projects.lead.text}</p>
-      <ul>
-        {projects.items.map((i) => <li><ItemLine item={i} /></li>)}
-        <li>{projects.note}</li>
-      </ul>
-    </Section>
+      <Section title={projects.title}>
+        <p><strong>{projects.lead.name}</strong> {projects.lead.text}</p>
+        <ul class="chips">{projects.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
+        <p class="note">{projects.note}</p>
+      </Section>
 
-    <Section title={talks.title}>
-      <ul>
-        {talks.items.map((i) => <li><ItemLine item={i} /></li>)}
-      </ul>
-    </Section>
-  </main>
-  <footer>{footer}</footer>
+      <Section title={talks.title}>
+        <ul class="plain">{talks.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
+      </Section>
+    </main>
+
+    <footer><span class="ground" aria-hidden="true"></span>{footer}</footer>
+  </div>
 </Page>

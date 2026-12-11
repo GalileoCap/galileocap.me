@@ -1,4 +1,5 @@
 ---
+// A section hanging off the page's bus: a node on the bus line, then the title.
 interface Props {
   title: string;
 }
@@ -7,6 +8,7 @@ const id = title.toLowerCase();
 ---
 
 <section aria-labelledby={id}>
+  <span class="node" aria-hidden="true"></span>
   <h2 id={id}>{title}</h2>
   <slot />
 </section>

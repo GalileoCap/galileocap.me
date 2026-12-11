@@ -1,7 +1,8 @@
 ---
 // A full adder the visitor can drive: three input bits, two XOR, two AND and
-// one OR gate, and lamps for the sum and the carry. Colors come from the page
-// through the --circuit-* custom properties.
+// one OR gate, and lamps for the sum and the carry. A hidden status reads the
+// lamps out to screen readers. Colors come from the page through the
+// --circuit-* custom properties.
 
 // Gate outlines, drawn from the gate's left edge x and its vertical center y.
 const and = (x: number, y: number) => `M${x} ${y - 25} H${x + 25} A25 25 0 0 1 ${x + 25} ${y + 25} H${x} Z`;
@@ -54,9 +55,8 @@ const xorBack = (x: number, y: number) => `M${x - 7} ${y - 25} Q${x + 5} ${y} ${
     <button type="button" data-bit="a" aria-pressed="true">A</button>
     <button type="button" data-bit="b" aria-pressed="false">B</button>
     <button type="button" data-bit="cin" aria-pressed="true">C<sub>in</sub></button>
-    <output class="sum" aria-live="polite"></output>
+    <output class="visually-hidden" aria-live="polite"></output>
   </div>
-  <figcaption>A full adder, the first block of a CPU's arithmetic unit. Flip the inputs.</figcaption>
 </figure>
 
 <script>
@@ -72,9 +72,8 @@ const xorBack = (x: number, y: number) => `M${x - 7} ${y - 25} Q${x + 5} ${y} ${
     const t = p && cin;
     const nets = { p, g, t, s: p !== cin, cout: g || t };
     for (const [net, on] of Object.entries(nets)) el.dataset[net] = on ? "1" : "0";
-    const total = Number(a) + Number(b) + Number(cin);
-    const sum = el.querySelector("output");
-    if (sum) sum.textContent = `${Number(a)} + ${Number(b)} + ${Number(cin)} = ${total} (binary ${total.toString(2).padStart(2, "0")})`;
+    const status = el.querySelector("output");
+    if (status) status.textContent = `S ${Number(nets.s)}, Cout ${Number(nets.cout)}`;
   }
 
   document.querySelectorAll<HTMLElement>(".adder").forEach((el) => {
@@ -193,15 +192,13 @@ const xorBack = (x: number, y: number) => `M${x - 7} ${y - 25} Q${x + 5} ${y} ${
     background: var(--live);
     color: var(--paper);
   }
-  .sum {
-    margin-left: auto;
-    font-size: 0.8rem;
-    color: var(--ink);
-  }
-  figcaption {
-    margin-top: 0.5rem;
-    font-size: 0.8rem;
-    color: var(--wire);
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   @media (prefers-reduced-motion: reduce) {
