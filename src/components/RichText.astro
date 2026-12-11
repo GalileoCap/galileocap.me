@@ -1,0 +1,10 @@
+---
+import type { Rich } from "../content";
+
+interface Props {
+  value: Rich;
+}
+const { value } = Astro.props;
+---
+
+{value.map((piece) => (typeof piece === "string" ? piece : <a href={piece.href}>{piece.text}</a>))}

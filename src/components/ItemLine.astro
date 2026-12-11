@@ -1,0 +1,13 @@
+---
+// One item of a list: its name in bold, its text, and its link with an arrow.
+import type { Item } from "../content";
+import LinkOut from "./LinkOut.astro";
+
+interface Props {
+  item: Item;
+}
+const { item } = Astro.props;
+---
+
+{item.name && <strong>{item.name}</strong>}{item.name && ": "}{item.text}
+{item.link && <LinkOut href={item.link.href} label={item.link.text} />}
