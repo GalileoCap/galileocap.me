@@ -1,0 +1,35 @@
+---
+// The list of design proposals, for the owner to compare. Deleted with the
+// losing proposals once one is chosen.
+import Page from "../../layouts/Page.astro";
+
+const proposals = [
+  { href: "/", name: "Basic", about: "The current page: one column, system font." },
+  { href: "/proposals/schematic", name: "Schematic", about: "Circuit board: sections on a bus, a logic gate you can drive." },
+  { href: "/proposals/terminal", name: "Terminal", about: "A shell session: each section is a command's output, with a short boot." },
+  { href: "/proposals/editorial", name: "Editorial", about: "Magazine spread: pinned serif masthead and a numbered index." },
+  { href: "/proposals/bento", name: "Bento", about: "Tile grid: every piece of copy is a tile, Catalyst numbers as stats." },
+];
+---
+
+<Page noindex>
+  <main>
+    <h1>Design proposals</h1>
+    <ol>
+      {proposals.map((p) => <li><a href={p.href}>{p.name}</a>: {p.about}</li>)}
+    </ol>
+  </main>
+</Page>
+
+<style>
+  main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem;
+    font-family: system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  li + li {
+    margin-top: 0.5rem;
+  }
+</style>

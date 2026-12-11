@@ -1,0 +1,285 @@
+---
+// Proposal: a magazine spread. The name and a numbered index stay pinned in the
+// left column while the sections scroll past on the right.
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/inter";
+import ItemLine from "../../components/ItemLine.astro";
+import RichText from "../../components/RichText.astro";
+import { footer, hero, projects, talks, work } from "../../content";
+import Page from "../../layouts/Page.astro";
+
+const sections = [work.title, projects.title, talks.title].map((title, n) => ({
+  id: title.toLowerCase(),
+  title,
+  number: String(n + 1).padStart(2, "0"),
+}));
+const [workNo, projectsNo, talksNo] = sections.map((s) => s.number);
+---
+
+<Page noindex>
+  <div class="spread">
+    <aside class="masthead">
+      <h1>{hero.name.split(" ").map((word) => <span>{word}</span>)}</h1>
+      <p class="tagline">{hero.tagline}</p>
+      <nav aria-label="Contact" class="contact">
+        {hero.links.map((l) => <a href={l.href}>{l.text}</a>)}
+      </nav>
+      <nav aria-label="Sections" class="index">
+        <ol>
+          {sections.map((s) => <li><a href={`#${s.id}`}><span class="no">{s.number}</span>{s.title}</a></li>)}
+        </ol>
+      </nav>
+      <p class="place">{footer}</p>
+    </aside>
+
+    <main class="columns">
+      <section aria-labelledby="work">
+        <h2 id="work"><span class="no" aria-hidden="true">{workNo}</span>{work.title}</h2>
+        <p class="lede"><RichText value={work.intro} /></p>
+        <ul class="entries">{work.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
+      </section>
+
+      <section aria-labelledby="projects">
+        <h2 id="projects"><span class="no" aria-hidden="true">{projectsNo}</span>{projects.title}</h2>
+        <p class="pull">{projects.lead.name}</p>
+        <p>{projects.lead.text}</p>
+        <ul class="entries">{projects.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
+        <p class="aside">{projects.note}</p>
+      </section>
+
+      <section aria-labelledby="talks">
+        <h2 id="talks"><span class="no" aria-hidden="true">{talksNo}</span>{talks.title}</h2>
+        <ul class="entries">{talks.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
+      </section>
+    </main>
+  </div>
+</Page>
+
+<style is:global>
+  :root {
+    color-scheme: light dark;
+    --page: #f7f2ea;
+    --ink: #1f1a17;
+    --muted: #6d625a;
+    --rule: #d9cfc2;
+    --accent: #b5482a;
+    --serif: "Fraunces Variable", Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #191512;
+      --ink: #efe6dc;
+      --muted: #a79b90;
+      --rule: #3a322c;
+      --accent: #ec8a66;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Inter Variable", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  a:hover {
+    color: var(--accent);
+  }
+
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(18rem, 5fr) 7fr;
+    max-width: 78rem;
+    margin: 0 auto;
+  }
+
+  .masthead {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 4rem 3rem 2.5rem;
+    border-right: 1px solid var(--rule);
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 800;
+    font-size: clamp(3.2rem, 6.5vw, 5.6rem);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    margin: 0 0 1.75rem;
+  }
+  h1 span {
+    display: block;
+  }
+  h1 span:last-child {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+  .tagline {
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    line-height: 1.45;
+    margin: 0 0 1.5rem;
+  }
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .index {
+    margin-top: auto;
+  }
+  .index ol {
+    list-style: none;
+    padding: 0;
+    margin: 2.5rem 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  .index li {
+    border-bottom: 1px solid var(--rule);
+  }
+  .index a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    text-decoration: none;
+  }
+  .index a:hover {
+    padding-left: 0.5rem;
+    transition: padding 0.15s;
+  }
+  .no {
+    font-family: var(--serif);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .place {
+    margin: 1.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .columns {
+    padding: 4rem 3.5rem 6rem;
+  }
+  .columns section {
+    scroll-margin-top: 2rem;
+  }
+  .columns section + section {
+    margin-top: 5rem;
+  }
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 2.6rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--ink);
+  }
+  h2 .no {
+    font-size: 1rem;
+  }
+
+  .lede::first-letter {
+    float: left;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 4.2em;
+    line-height: 0.8;
+    margin: 0.08em 0.1em 0 0;
+    color: var(--accent);
+  }
+  .pull {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.9rem;
+    line-height: 1.2;
+    margin: 0 0 0.75rem;
+    color: var(--accent);
+  }
+
+  .entries {
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 0;
+  }
+  .entries li {
+    padding: 1rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .entries li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  .entries strong {
+    font-family: var(--serif);
+    font-size: 1.15em;
+    font-weight: 600;
+  }
+  .aside {
+    margin-top: 1.5rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--accent);
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .link-out {
+    margin-left: 0.3em;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  @media (max-width: 860px) {
+    .spread {
+      grid-template-columns: 1fr;
+    }
+    .masthead {
+      position: static;
+      height: auto;
+      padding: 3rem 1.5rem 2rem;
+      border-right: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .columns {
+      padding: 2.5rem 1.5rem 4rem;
+    }
+    h2 {
+      font-size: 2.1rem;
+    }
+  }
+</style>

@@ -9,6 +9,7 @@ Personal site of Galileo Cappella. Astro, deployed to GitHub Pages with GitHub A
 
 ## Code
 - One page, `src/pages/index.astro`. A piece shown twice is a component in `src/components/`, and styles live in `src/styles/site.css`.
+- Design proposals live in `src/pages/proposals/`, listed at `/proposals`, until the owner picks one. The winner becomes `index.astro` and the rest are deleted.
 - `npm run check` is the gate: `astro check` with zero hints, the build, the email check and the script tests. CI runs the same command before deploying.
 - `npm run dev` serves the site locally.
 
