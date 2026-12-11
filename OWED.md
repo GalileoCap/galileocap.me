@@ -12,4 +12,4 @@ Settings → Pages → Custom domain: `galileocap.me`, then Enforce HTTPS once t
 Done 2026-12-10: apex A and AAAA records point at GitHub Pages and `www` is a CNAME to `galileocap.github.io`, all at Opalstack's nameservers.
 
 ### Mail alias
-`hi@galileocap.me` forwarding to the owner's inbox, set at the registrar. Send a test mail once it is set.
+Done 2026-12-10: `hi@galileocap.me` forwards to the owner's inbox through Opalstack, and the owner's test mail arrived.
