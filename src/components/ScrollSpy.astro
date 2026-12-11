@@ -1,0 +1,52 @@
+---
+// Marks the index links whose target is on screen with aria-current. A link
+// opts in with data-spy, whose value groups links: within a group, the active
+// link is the last one whose target has crossed the middle of the window.
+---
+
+<script>
+  interface Entry {
+    link: HTMLAnchorElement;
+    target: HTMLElement;
+    group: string;
+  }
+
+  const entries: Entry[] = [];
+  document.querySelectorAll<HTMLAnchorElement>("a[data-spy]").forEach((link) => {
+    const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if (target) entries.push({ link, target, group: link.dataset["spy"] ?? "" });
+  });
+  const groups = [...new Set(entries.map((e) => e.group))];
+
+  // B starts after A in the page and is not part of A, so the reader has left A.
+  const leftBehind = (a: HTMLElement, b: HTMLElement): boolean =>
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && !a.contains(b);
+
+  function update(): void {
+    const line = window.innerHeight * 0.5;
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const active = groups.flatMap((group) => {
+      const members = entries.filter((e) => e.group === group);
+      const last = atEnd ? members.at(-1) : members.filter((e) => e.target.getBoundingClientRect().top <= line).at(-1);
+      return last && last.target.getBoundingClientRect().bottom >= 0 ? [last] : [];
+    });
+    const current = active.filter((a) => !active.some((b) => leftBehind(a.target, b.target)));
+    for (const e of entries) {
+      if (current.includes(e)) e.link.setAttribute("aria-current", "location");
+      else e.link.removeAttribute("aria-current");
+    }
+  }
+
+  let queued = false;
+  const schedule = (): void => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  };
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  update();
+</script>

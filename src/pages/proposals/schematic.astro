@@ -1,11 +1,14 @@
 ---
 // Proposal: a circuit schematic. Sections hang off a bus like parts on a board,
-// and the hero has a gate the visitor can drive.
+// and the hero holds a full adder the visitor can drive.
 import "@fontsource-variable/ibm-plex-sans";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/600.css";
+import FullAdder from "../../components/FullAdder.astro";
+import Icon from "../../components/Icon.astro";
 import ItemLine from "../../components/ItemLine.astro";
 import RichText from "../../components/RichText.astro";
+import ThemePicker from "../../components/ThemePicker.astro";
 import { footer, hero, projects, talks, work } from "../../content";
 import Page from "../../layouts/Page.astro";
 ---
@@ -14,44 +17,26 @@ import Page from "../../layouts/Page.astro";
   <div class="board">
     <header class="hero">
       <div class="hero-text">
-        <p class="ref">J1 · GALILEOCAP.ME</p>
         <h1>{hero.name}</h1>
         <p class="tagline">{hero.tagline}</p>
         <nav aria-label="Contact" class="pins">
-          {hero.links.map((l) => <a href={l.href}><span class="pin" aria-hidden="true"></span>{l.text}</a>)}
+          {hero.links.map((l) => <a href={l.href}><Icon name={l.icon} />{l.text}</a>)}
         </nav>
       </div>
-
-      <figure class="gate" data-a="1" data-b="0" data-kind="and">
-        <svg viewBox="0 0 280 130" role="img" aria-label="A logic gate with two inputs and a lamp on its output">
-          <path class="wire wire-a" d="M40 40 H112" />
-          <path class="wire wire-b" d="M40 90 H112" />
-          <path class="wire wire-out" d="M190 65 H236" />
-          <path class="shape shape-and" d="M112 25 H145 A40 40 0 0 1 145 105 H112 Z" />
-          <path class="shape shape-or" d="M106 25 Q150 25 190 65 Q150 105 106 105 Q128 65 106 25 Z" />
-          <path class="shape shape-xor" d="M106 25 Q150 25 190 65 Q150 105 106 105 Q128 65 106 25 Z M96 25 Q118 65 96 105" />
-          <circle class="lamp" cx="248" cy="65" r="12" />
-        </svg>
-        <div class="controls">
-          <button type="button" data-toggle="a" aria-pressed="true">A</button>
-          <button type="button" data-toggle="b" aria-pressed="false">B</button>
-          <button type="button" data-cycle class="kind">AND</button>
-        </div>
-        <figcaption>Toggle A and B, or change the gate.</figcaption>
-      </figure>
+      <div class="adder-frame"><FullAdder /></div>
     </header>
 
     <main class="bus">
       <section aria-labelledby="work">
         <span class="node" aria-hidden="true"></span>
-        <h2 id="work"><span class="ref">U1</span> {work.title}</h2>
+        <h2 id="work">{work.title}</h2>
         <p><RichText value={work.intro} /></p>
         <ul class="chips">{work.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
       </section>
 
       <section aria-labelledby="projects">
         <span class="node" aria-hidden="true"></span>
-        <h2 id="projects"><span class="ref">U2</span> {projects.title}</h2>
+        <h2 id="projects">{projects.title}</h2>
         <p><strong>{projects.lead.name}</strong> {projects.lead.text}</p>
         <ul class="chips">{projects.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
         <p class="note">{projects.note}</p>
@@ -59,51 +44,21 @@ import Page from "../../layouts/Page.astro";
 
       <section aria-labelledby="talks">
         <span class="node" aria-hidden="true"></span>
-        <h2 id="talks"><span class="ref">U3</span> {talks.title}</h2>
+        <h2 id="talks">{talks.title}</h2>
         <ul class="plain">{talks.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
       </section>
     </main>
 
     <footer><span class="ground" aria-hidden="true"></span>{footer}</footer>
   </div>
+  <ThemePicker themes={["Light", "Graphite", "Blueprint", "PCB"]} />
 </Page>
 
-<script>
-  const gate = document.querySelector<HTMLElement>(".gate");
-  const kinds = ["and", "or", "xor"] as const;
-  const rules = { and: (a: boolean, b: boolean) => a && b, or: (a: boolean, b: boolean) => a || b, xor: (a: boolean, b: boolean) => a !== b };
-
-  function render(el: HTMLElement): void {
-    const a = el.dataset["a"] === "1";
-    const b = el.dataset["b"] === "1";
-    const kind = (el.dataset["kind"] ?? "and") as (typeof kinds)[number];
-    el.dataset["out"] = rules[kind](a, b) ? "1" : "0";
-  }
-
-  if (gate) {
-    render(gate);
-    gate.querySelectorAll<HTMLButtonElement>("[data-toggle]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const key = button.dataset["toggle"] ?? "a";
-        const on = gate.dataset[key] !== "1";
-        gate.dataset[key] = on ? "1" : "0";
-        button.setAttribute("aria-pressed", String(on));
-        render(gate);
-      });
-    });
-    gate.querySelector<HTMLButtonElement>("[data-cycle]")?.addEventListener("click", (event) => {
-      const button = event.currentTarget as HTMLButtonElement;
-      const next = kinds[(kinds.indexOf(gate.dataset["kind"] as (typeof kinds)[number]) + 1) % kinds.length] ?? "and";
-      gate.dataset["kind"] = next;
-      button.textContent = next.toUpperCase();
-      render(gate);
-    });
-  }
-</script>
-
 <style is:global>
+  /* Light is the default. Graphite answers a dark system setting; Blueprint and
+     PCB are reachable from the theme picker only. */
   :root {
-    color-scheme: light dark;
+    color-scheme: light;
     --paper: #f3f6fb;
     --grid: rgb(31 95 209 / 0.07);
     --grid-major: rgb(31 95 209 / 0.13);
@@ -111,20 +66,76 @@ import Page from "../../layouts/Page.astro";
     --muted: #4a5a78;
     --trace: #1f5fd1;
     --signal: #e2572b;
+    --link: #1f5fd1;
+    --link-line: currentColor;
     --chip: rgb(255 255 255 / 0.75);
+    --chip-ink: var(--ink);
+    --chip-edge: var(--ink);
+    --chip-pin: var(--ink);
     --mono: "IBM Plex Mono", ui-monospace, monospace;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #0a1324;
-      --grid: rgb(111 168 255 / 0.06);
-      --grid-major: rgb(111 168 255 / 0.11);
-      --ink: #dbe6ff;
-      --muted: #8fa3c8;
-      --trace: #6fa8ff;
-      --signal: #ffb454;
-      --chip: rgb(16 34 63 / 0.7);
+    :root:not([data-theme]) {
+      color-scheme: dark;
+      --paper: #18191b;
+      --grid: rgb(255 255 255 / 0.03);
+      --grid-major: rgb(255 255 255 / 0.065);
+      --ink: #e9e7e2;
+      --muted: #9b9ea4;
+      --trace: #c4c7cc;
+      --signal: #f2a33a;
+      --link: #e9e7e2;
+      --link-line: #f2a33a;
+      --chip: #202225;
+      --chip-edge: #5d6166;
+      --chip-pin: #8a8e94;
     }
+  }
+  :root[data-theme="graphite"] {
+    color-scheme: dark;
+    --paper: #18191b;
+    --grid: rgb(255 255 255 / 0.03);
+    --grid-major: rgb(255 255 255 / 0.065);
+    --ink: #e9e7e2;
+    --muted: #9b9ea4;
+    --trace: #c4c7cc;
+    --signal: #f2a33a;
+    --link: #e9e7e2;
+    --link-line: #f2a33a;
+    --chip: #202225;
+    --chip-edge: #5d6166;
+    --chip-pin: #8a8e94;
+  }
+  :root[data-theme="blueprint"] {
+    color-scheme: dark;
+    --paper: #1c4f8c;
+    --grid: rgb(255 255 255 / 0.07);
+    --grid-major: rgb(255 255 255 / 0.15);
+    --ink: #fff;
+    --muted: rgb(255 255 255 / 0.72);
+    --trace: #fff;
+    --signal: #ffd447;
+    --link: #fff;
+    --link-line: rgb(255 255 255 / 0.55);
+    --chip: transparent;
+    --chip-edge: #fff;
+    --chip-pin: #fff;
+  }
+  :root[data-theme="pcb"] {
+    color-scheme: dark;
+    --paper: #0f3d24;
+    --grid: transparent;
+    --grid-major: transparent;
+    --ink: #f1f0e6;
+    --muted: #a8c4ae;
+    --trace: #c98a43;
+    --signal: #ff4b3a;
+    --link: #f0b575;
+    --link-line: currentColor;
+    --chip: #131313;
+    --chip-ink: #e8e8e8;
+    --chip-edge: #131313;
+    --chip-pin: #b9b9b9;
   }
 
   body {
@@ -142,7 +153,8 @@ import Page from "../../layouts/Page.astro";
   }
 
   a {
-    color: var(--trace);
+    color: var(--link);
+    text-decoration-color: var(--link-line);
     text-underline-offset: 0.18em;
   }
   a:hover {
@@ -150,30 +162,23 @@ import Page from "../../layouts/Page.astro";
   }
 
   .board {
-    max-width: 62rem;
+    max-width: 64rem;
     margin: 0 auto;
-    padding: 4rem 1.5rem 3rem;
-  }
-
-  .ref {
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
-    color: var(--muted);
+    padding: 4rem 1.5rem 4rem;
   }
 
   .hero {
     display: grid;
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: 1fr 1.05fr;
     gap: 3rem;
     align-items: center;
-    margin-bottom: 4rem;
+    margin-bottom: 4.5rem;
   }
   .hero h1 {
     font-size: clamp(2.4rem, 6vw, 3.8rem);
     line-height: 1.05;
     letter-spacing: -0.02em;
-    margin: 0.4rem 0 1rem;
+    margin: 0 0 1rem;
   }
   .tagline {
     font-size: 1.2rem;
@@ -193,89 +198,30 @@ import Page from "../../layouts/Page.astro";
     font-family: var(--mono);
     font-size: 0.9rem;
     text-decoration: none;
+    color: var(--chip-ink);
     border: 1.5px solid var(--trace);
-    border-radius: 3px;
-    padding: 0.3rem 0.75rem;
+    border-radius: 2px;
+    padding: 0.35rem 0.8rem;
     background: var(--chip);
   }
-  .pin {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  .gate {
-    margin: 0;
-    padding: 1rem 1.25rem;
-    border: 1.5px dashed var(--trace);
-    border-radius: 6px;
-    background: var(--chip);
-  }
-  .gate svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-  .gate .wire,
-  .gate .shape {
-    fill: none;
-    stroke: var(--muted);
-    stroke-width: 3;
-    stroke-linecap: round;
-    transition: stroke 0.2s;
-  }
-  .gate .shape {
-    stroke: var(--ink);
-    display: none;
-  }
-  .gate[data-kind="and"] .shape-and,
-  .gate[data-kind="or"] .shape-or,
-  .gate[data-kind="xor"] .shape-xor {
-    display: inline;
-  }
-  .gate[data-a="1"] .wire-a,
-  .gate[data-b="1"] .wire-b,
-  .gate[data-out="1"] .wire-out {
-    stroke: var(--signal);
-  }
-  .gate .lamp {
-    fill: var(--paper);
-    stroke: var(--ink);
-    stroke-width: 2.5;
-    transition: fill 0.2s, filter 0.2s;
-  }
-  .gate[data-out="1"] .lamp {
-    fill: var(--signal);
-    filter: drop-shadow(0 0 8px var(--signal));
-  }
-  .controls {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-  }
-  .controls button {
-    font: 600 0.85rem var(--mono);
-    color: var(--ink);
-    background: transparent;
-    border: 1.5px solid var(--muted);
-    border-radius: 3px;
-    padding: 0.25rem 0.7rem;
-    cursor: pointer;
-  }
-  .controls button[aria-pressed="true"] {
+  .pins a:hover {
     border-color: var(--signal);
     color: var(--signal);
   }
-  .controls .kind {
-    margin-left: auto;
-    border-color: var(--trace);
-    color: var(--trace);
+
+  .adder-frame {
+    padding: 1.25rem 1.25rem 1rem;
+    border: 1.5px dashed var(--trace);
+    background: var(--chip);
+    --circuit-paper: var(--paper);
+    --circuit-ink: var(--ink);
+    --circuit-wire: var(--muted);
+    --circuit-live: var(--signal);
+    --circuit-font: var(--mono);
   }
-  figcaption {
-    font: 0.75rem var(--mono);
-    color: var(--muted);
-    margin-top: 0.5rem;
+  :root[data-theme="pcb"] .adder-frame {
+    --circuit-wire: var(--trace);
+    background: transparent;
   }
 
   .bus {
@@ -308,9 +254,6 @@ import Page from "../../layouts/Page.astro";
     background: var(--trace);
   }
   .bus h2 {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
     font-size: 1.6rem;
     margin: 0 0 1rem;
   }
@@ -328,8 +271,9 @@ import Page from "../../layouts/Page.astro";
   .chips li {
     position: relative;
     padding: 1rem 1.1rem;
-    border: 1.5px solid var(--ink);
-    border-radius: 4px;
+    color: var(--chip-ink);
+    border: 1.5px solid var(--chip-edge);
+    border-radius: 2px;
     background: var(--chip);
   }
   .chips li::before,
@@ -339,7 +283,7 @@ import Page from "../../layouts/Page.astro";
     top: 1rem;
     bottom: 1rem;
     width: 6px;
-    background: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 10px);
+    background: repeating-linear-gradient(var(--chip-pin) 0 2px, transparent 2px 10px);
   }
   .chips li::before {
     left: -7.5px;
@@ -383,7 +327,7 @@ import Page from "../../layouts/Page.astro";
       linear-gradient(var(--trace), var(--trace)) 8px 12px / 6px 3px no-repeat;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 820px) {
     .hero {
       grid-template-columns: 1fr;
       gap: 2rem;

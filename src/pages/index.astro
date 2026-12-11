@@ -1,4 +1,5 @@
 ---
+import Icon from "../components/Icon.astro";
 import ItemLine from "../components/ItemLine.astro";
 import RichText from "../components/RichText.astro";
 import Section from "../components/Section.astro";
@@ -12,7 +13,7 @@ import "../styles/site.css";
     <header>
       <h1>{hero.name}</h1>
       <p class="tagline">{hero.tagline}</p>
-      <nav aria-label="Contact">{hero.links.map((l) => <a href={l.href}>{l.text}</a>)}</nav>
+      <nav aria-label="Contact">{hero.links.map((l) => <a href={l.href}><Icon name={l.icon} />{l.text}</a>)}</nav>
     </header>
 
     <Section title={work.title}>

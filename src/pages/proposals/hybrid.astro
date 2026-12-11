@@ -1,0 +1,314 @@
+---
+// Proposal: the editorial spread drawn as a schematic. The left column holds the
+// name, the full adder and an index laid out as a bus whose node lights up for
+// the section on screen.
+import "@fontsource-variable/ibm-plex-sans";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import FullAdder from "../../components/FullAdder.astro";
+import Icon from "../../components/Icon.astro";
+import ItemLine from "../../components/ItemLine.astro";
+import RichText from "../../components/RichText.astro";
+import ScrollSpy from "../../components/ScrollSpy.astro";
+import ThemePicker from "../../components/ThemePicker.astro";
+import { footer, hero, projects, talks, work } from "../../content";
+import Page from "../../layouts/Page.astro";
+
+const sections = [work, projects, talks].map((s) => ({ id: s.title.toLowerCase(), title: s.title }));
+---
+
+<Page noindex>
+  <div class="spread">
+    <aside class="side">
+      <h1>{hero.name}</h1>
+      <p class="tagline">{hero.tagline}</p>
+      <nav aria-label="Contact" class="pins">
+        {hero.links.map((l) => <a href={l.href}><Icon name={l.icon} />{l.text}</a>)}
+      </nav>
+      <FullAdder />
+      <nav aria-label="Sections" class="bus">
+        <ol>
+          {sections.map((s) => <li><a href={`#${s.id}`} data-spy="section">{s.title}</a></li>)}
+        </ol>
+      </nav>
+      <p class="place"><span class="ground" aria-hidden="true"></span>{footer}</p>
+    </aside>
+
+    <main class="sheet">
+      <section id="work" aria-labelledby="work-title">
+        <h2 id="work-title">{work.title}</h2>
+        <p><RichText value={work.intro} /></p>
+        <ul class="rows">{work.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
+      </section>
+
+      <section id="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">{projects.title}</h2>
+        <p><strong>{projects.lead.name}</strong> {projects.lead.text}</p>
+        <ul class="rows">{projects.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
+        <p class="note">{projects.note}</p>
+      </section>
+
+      <section id="talks" aria-labelledby="talks-title">
+        <h2 id="talks-title">{talks.title}</h2>
+        <ul class="rows">{talks.items.map((i) => <li><ItemLine item={i} /></li>)}</ul>
+      </section>
+    </main>
+  </div>
+  <ScrollSpy />
+  <ThemePicker themes={["Light", "Dark"]} />
+</Page>
+
+<style is:global>
+  :root {
+    color-scheme: light;
+    --paper: #f3f6fb;
+    --sheet: #fdfdfd;
+    --grid: rgb(31 95 209 / 0.07);
+    --ink: #10223f;
+    --muted: #4a5a78;
+    --rule: #d5dce8;
+    --trace: #1f5fd1;
+    --signal: #e2572b;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
+      --paper: #18191b;
+      --sheet: #121314;
+      --grid: rgb(255 255 255 / 0.04);
+      --ink: #e9e7e2;
+      --muted: #9b9ea4;
+      --rule: #2c2e31;
+      --trace: #c4c7cc;
+      --signal: #f2a33a;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #18191b;
+    --sheet: #121314;
+    --grid: rgb(255 255 255 / 0.04);
+    --ink: #e9e7e2;
+    --muted: #9b9ea4;
+    --rule: #2c2e31;
+    --trace: #c4c7cc;
+    --signal: #f2a33a;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--sheet);
+    color: var(--ink);
+    font-family: "IBM Plex Sans Variable", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  a {
+    color: inherit;
+    text-decoration-color: var(--trace);
+    text-underline-offset: 0.18em;
+  }
+  a:hover {
+    color: var(--signal);
+    text-decoration-color: var(--signal);
+  }
+
+  .spread {
+    display: grid;
+    grid-template-columns: 25rem minmax(0, 1fr);
+  }
+
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2.5rem 2rem 1.75rem;
+    border-right: 1.5px solid var(--trace);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    --circuit-paper: var(--paper);
+    --circuit-ink: var(--ink);
+    --circuit-wire: var(--muted);
+    --circuit-live: var(--signal);
+    --circuit-font: var(--mono);
+  }
+  h1 {
+    font-size: 2.1rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .tagline {
+    margin: -0.75rem 0 0;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .pins {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .pins a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    text-decoration: none;
+    border: 1.5px solid var(--trace);
+    border-radius: 2px;
+    padding: 0.3rem 0.65rem;
+    background: var(--sheet);
+  }
+  .pins a:hover {
+    border-color: var(--signal);
+  }
+
+  .bus ol {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1.1rem;
+    border-left: 2px solid var(--trace);
+    margin-left: 6px;
+  }
+  .bus li + li {
+    margin-top: 0.35rem;
+  }
+  .bus a {
+    position: relative;
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--muted);
+  }
+  .bus a::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.1rem - 8px);
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin-top: -6px;
+    border-radius: 50%;
+    border: 2px solid var(--trace);
+    background: var(--paper);
+  }
+  .bus a[aria-current] {
+    color: var(--ink);
+  }
+  .bus a[aria-current]::before {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+
+  .place {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: auto 0 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .ground {
+    width: 18px;
+    height: 13px;
+    background:
+      linear-gradient(var(--trace), var(--trace)) 0 0 / 100% 2px no-repeat,
+      linear-gradient(var(--trace), var(--trace)) 3px 5px / 12px 2px no-repeat,
+      linear-gradient(var(--trace), var(--trace)) 6px 10px / 6px 2px no-repeat;
+  }
+
+  .sheet {
+    max-width: 42rem;
+    padding: 2.5rem 3.5rem 50vh;
+  }
+  .sheet section {
+    scroll-margin-top: 2rem;
+  }
+  .sheet section + section {
+    margin-top: 4rem;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.55rem;
+    letter-spacing: -0.01em;
+    margin: 0 0 1rem;
+  }
+  h2::after {
+    content: "";
+    flex: 1;
+    height: 1.5px;
+    background: var(--trace);
+  }
+  .rows {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+  }
+  .rows li {
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .rows li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+  .rows strong {
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+  .note {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .link-out {
+    margin-left: 0.3em;
+    white-space: nowrap;
+    font-family: var(--mono);
+    font-size: 0.88em;
+  }
+
+  @media (max-width: 860px) {
+    .spread {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      position: static;
+      height: auto;
+      padding: 2rem 1.25rem;
+      border-right: 0;
+      border-bottom: 1.5px solid var(--trace);
+    }
+    .bus {
+      display: none;
+    }
+    .sheet {
+      padding: 2rem 1.25rem 4rem;
+    }
+  }
+</style>

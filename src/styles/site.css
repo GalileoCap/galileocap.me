@@ -62,7 +62,14 @@ h2 {
 
 nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 1.25rem;
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 section {
