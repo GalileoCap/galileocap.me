@@ -1,48 +1,33 @@
 /* A circuit schematic. Sections hang off a bus like parts on a board, the
    entries are integrated circuits, and the hero holds a full adder the visitor
-   can drive. Light paper by default, graphite when the system is dark. */
+   can drive. Light paper or graphite: each color is light-dark(light, dark),
+   picked by color-scheme, which follows the system unless the visitor chose
+   one with the toggle (data-theme on the root). */
 :root {
-  color-scheme: light;
-  --paper: #f3f6fb;
-  --grid: rgb(31 95 209 / 0.07);
-  --grid-major: rgb(31 95 209 / 0.13);
-  --ink: #10223f;
-  --muted: #4a5a78;
-  --trace: #1f5fd1;
-  --signal: #e2572b;
-  --link: #1f5fd1;
-  --link-line: currentColor;
-  --frame: rgb(255 255 255 / 0.75);
-  --pin-ink: var(--ink);
-  --chip: #1b1c1f;
-  --chip-edge: #000;
-  --chip-ink: #e4e5e8;
-  --chip-marking: #a7abb3;
-  --chip-link: #9cc0ff;
-  --chip-lead: #b5bac2;
+  color-scheme: light dark;
+  --paper: light-dark(#f3f6fb, #18191b);
+  --grid: light-dark(rgb(31 95 209 / 0.07), rgb(255 255 255 / 0.03));
+  --grid-major: light-dark(rgb(31 95 209 / 0.13), rgb(255 255 255 / 0.065));
+  --ink: light-dark(#10223f, #e9e7e2);
+  --muted: light-dark(#4a5a78, #9b9ea4);
+  --trace: light-dark(#1f5fd1, #c4c7cc);
+  --signal: light-dark(#e2572b, #f2a33a);
+  --link: light-dark(#1f5fd1, #e9e7e2);
+  --link-line: light-dark(currentColor, #f2a33a);
+  --frame: light-dark(rgb(255 255 255 / 0.75), #202225);
+  --chip: light-dark(#1b1c1f, #0b0b0c);
+  --chip-edge: light-dark(#000, #34373b);
+  --chip-ink: light-dark(#e4e5e8, #e9e7e2);
+  --chip-marking: light-dark(#a7abb3, #9b9ea4);
+  --chip-link: light-dark(#9cc0ff, #e9e7e2);
+  --chip-lead: light-dark(#b5bac2, #8a8e94);
   --mono: "IBM Plex Mono", ui-monospace, monospace;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --paper: #18191b;
-    --grid: rgb(255 255 255 / 0.03);
-    --grid-major: rgb(255 255 255 / 0.065);
-    --ink: #e9e7e2;
-    --muted: #9b9ea4;
-    --trace: #c4c7cc;
-    --signal: #f2a33a;
-    --link: #e9e7e2;
-    --link-line: #f2a33a;
-    --frame: #202225;
-    --chip: #0b0b0c;
-    --chip-edge: #34373b;
-    --chip-ink: #e9e7e2;
-    --chip-marking: #9b9ea4;
-    --chip-link: #e9e7e2;
-    --chip-lead: #8a8e94;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 body {
@@ -73,6 +58,7 @@ a:hover {
 }
 
 .board {
+  position: relative;
   max-width: 64rem;
   margin: 0 auto;
   padding: 4rem 1.5rem;
@@ -109,7 +95,7 @@ a:hover {
   font-family: var(--mono);
   font-size: 0.9rem;
   text-decoration: none;
-  color: var(--pin-ink);
+  color: var(--ink);
   border: 1.5px solid var(--trace);
   border-radius: 2px;
   padding: 0.35rem 0.8rem;
@@ -274,4 +260,36 @@ footer {
   .node::after {
     width: calc(1.5rem - 12px);
   }
+}
+
+.theme-toggle {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  font-size: 1rem;
+  color: var(--ink);
+  border: 1.5px solid var(--trace);
+  border-radius: 2px;
+  background: var(--frame);
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+.theme-toggle .icon {
+  display: block;
+}
+/* The button shows the mode it switches to. */
+.theme-toggle .sun,
+.theme-toggle[aria-pressed="true"] .moon {
+  display: none;
+}
+.theme-toggle[aria-pressed="true"] .sun {
+  display: block;
 }

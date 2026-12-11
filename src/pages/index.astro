@@ -14,6 +14,9 @@ import "../styles/site.css";
 
 <Page>
   <div class="board">
+    <button type="button" class="theme-toggle" aria-label="Dark mode" aria-pressed="false">
+      <span class="moon"><Icon name="moon" /></span><span class="sun"><Icon name="sun" /></span>
+    </button>
     <header class="hero">
       <div>
         <h1>{hero.name}</h1>
@@ -45,3 +48,29 @@ import "../styles/site.css";
     <footer><span class="ground" aria-hidden="true"></span>{footer}</footer>
   </div>
 </Page>
+
+<script>
+  // The toggle flips between light and dark. A choice that matches the system
+  // is forgotten, so the page follows the system again from then on.
+  const root = document.documentElement;
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const toggle = document.querySelector<HTMLButtonElement>(".theme-toggle");
+  const isDark = (): boolean => (root.dataset["theme"] ?? (system.matches ? "dark" : "light")) === "dark";
+  const show = (): void => toggle?.setAttribute("aria-pressed", String(isDark()));
+
+  toggle?.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    const followsSystem = next === (system.matches ? "dark" : "light");
+    try {
+      if (followsSystem) localStorage.removeItem("theme");
+      else localStorage.setItem("theme", next);
+    } catch {
+      // Storage can be off (private windows): the choice then lasts for this page only.
+    }
+    if (followsSystem) delete root.dataset["theme"];
+    else root.dataset["theme"] = next;
+    show();
+  });
+  system.addEventListener("change", show);
+  show();
+</script>
