@@ -1,5 +1,6 @@
 ---
 import type { Rich } from "../content";
+import { newTab } from "../links";
 
 interface Props {
   value: Rich;
@@ -7,4 +8,4 @@ interface Props {
 const { value } = Astro.props;
 ---
 
-{value.map((piece) => (typeof piece === "string" ? piece : <a href={piece.href}>{piece.text}</a>))}
+{value.map((piece) => (typeof piece === "string" ? piece : <a href={piece.href} {...newTab(piece.href)}>{piece.text}</a>))}

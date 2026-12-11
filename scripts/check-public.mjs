@@ -1,14 +1,8 @@
 // Fails when a published file or a tracked file shows an email address other than the public one.
 // Usage: node scripts/check-public.mjs <file or directory>...
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
+import { files } from "./files.mjs";
 import { foreignEmails, PUBLIC_EMAIL } from "./public-email.mjs";
-
-/** @effects reads the file system */
-function files(path) {
-  if (!statSync(path).isDirectory()) return [path];
-  return readdirSync(path).flatMap((name) => files(join(path, name)));
-}
 
 /** @effects reads the file system, writes to stderr, sets the exit code */
 function main(paths) {

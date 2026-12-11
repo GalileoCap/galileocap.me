@@ -9,6 +9,7 @@ import RichText from "../components/RichText.astro";
 import Section from "../components/Section.astro";
 import { footer, hero, projects, talks, work } from "../content";
 import Page from "../layouts/Page.astro";
+import { newTab } from "../links";
 import "../styles/site.css";
 ---
 
@@ -25,7 +26,7 @@ import "../styles/site.css";
         </div>
         <p class="tagline">{hero.tagline}</p>
         <nav aria-label="Contact" class="pins">
-          {hero.links.map((l) => <a href={l.href}><Icon name={l.icon} />{l.text}</a>)}
+          {hero.links.map((l) => <a href={l.href} {...newTab(l.href)}><Icon name={l.icon} />{l.text}</a>)}
         </nav>
       </div>
       <div class="adder-frame"><FullAdder /></div>

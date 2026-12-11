@@ -1,4 +1,6 @@
 ---
+import { newTab } from "../links";
+
 interface Props {
   href: string;
   label: string;
@@ -6,4 +8,4 @@ interface Props {
 const { href, label } = Astro.props;
 ---
 
-<span class="link-out">→ <a href={href}>{label}</a></span>
+<span class="link-out">→ <a href={href} {...newTab(href)}>{label}</a></span>
