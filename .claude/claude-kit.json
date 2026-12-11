@@ -1,0 +1,6 @@
+{
+  "test_commands": ["npm run check"],
+  "iterate": {
+    "static": ["npx astro check --minimumFailingSeverity hint", "session-docs check", "session-suppressions check"]
+  }
+}

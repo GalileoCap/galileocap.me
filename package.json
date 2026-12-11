@@ -1,0 +1,21 @@
+{
+  "name": "galileocap.me",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check --minimumFailingSeverity hint && astro build && npm run check:public && node --test \"scripts/*.test.mjs\"",
+    "check:public": "git ls-files -z | xargs -0 node scripts/check-public.mjs dist"
+  },
+  "dependencies": {
+    "astro": "7.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "6.0.3"
+  }
+}
